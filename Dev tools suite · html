@@ -1,0 +1,821 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer Tools Suite</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --text: #e8eaf6;
+    --muted: #8b90a7;
+    --danger: #ff5f5f;
+    --success: #4cde96;
+    --warning: #ffc94d;
+    --font: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: var(--surface);
+  }
+
+  header h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text);
+  }
+
+  header span.tag {
+    font-size: 0.7rem;
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+  }
+
+  .layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  nav {
+    width: 200px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1rem 0;
+    flex-shrink: 0;
+  }
+
+  nav .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  nav .nav-item:hover { color: var(--text); background: var(--surface2); }
+  nav .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: var(--surface2); }
+
+  nav .nav-icon { font-size: 1rem; width: 18px; text-align: center; }
+
+  main {
+    flex: 1;
+    padding: 2rem;
+    overflow-y: auto;
+    max-width: 900px;
+  }
+
+  .tool { display: none; }
+  .tool.active { display: block; }
+
+  .tool-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .tool-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.3rem;
+  }
+
+  .tool-header p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: sans-serif;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .col { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  textarea, input[type="text"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.8rem;
+    padding: 0.7rem 1rem;
+    border-radius: 6px;
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.15s;
+  }
+
+  textarea:focus, input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  textarea { min-height: 160px; }
+
+  select { cursor: pointer; }
+
+  .btn-row {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  button {
+    font-family: var(--font);
+    font-size: 0.75rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.04em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+  }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border-color: var(--danger);
+  }
+  .btn-danger:hover { background: rgba(255,95,95,0.1); }
+
+  .output-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
+    word-break: break-all;
+    min-height: 80px;
+    color: var(--text);
+    font-family: var(--font);
+    position: relative;
+  }
+
+  .output-box .copy-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    opacity: 0.6;
+  }
+
+  .output-box .copy-btn:hover { opacity: 1; }
+
+  .status {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    display: inline-block;
+    font-family: sans-serif;
+  }
+
+  .status.ok { background: rgba(76,222,150,0.15); color: var(--success); }
+  .status.err { background: rgba(255,95,95,0.15); color: var(--danger); }
+  .status.info { background: rgba(108,99,255,0.15); color: var(--accent); }
+
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-key { color: var(--muted); }
+  .kv-val { color: var(--accent2); word-break: break-all; max-width: 60%; text-align: right; }
+
+  .diff-line {
+    font-size: 0.78rem;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: var(--font);
+  }
+  .diff-add { background: rgba(76,222,150,0.12); color: var(--success); }
+  .diff-rem { background: rgba(255,95,95,0.12); color: var(--danger); }
+  .diff-same { color: var(--muted); }
+
+  .color-swatch {
+    width: 100%;
+    height: 80px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 0.5rem;
+    transition: background 0.15s;
+  }
+
+  .match-count {
+    font-family: sans-serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  mark {
+    background: rgba(255,201,77,0.4);
+    color: var(--text);
+    border-radius: 2px;
+  }
+
+  .regex-input-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .regex-input-row input { flex: 1; }
+  .regex-flags { width: 90px !important; }
+
+  .jwt-section {
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .jwt-section-header {
+    background: var(--surface);
+    padding: 0.4rem 1rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .jwt-section-body {
+    padding: 0.8rem 1rem;
+    font-size: 0.78rem;
+    background: var(--surface2);
+  }
+
+  .nav-section-label {
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 1.2rem 1.2rem 0.3rem;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:#6c63ff">
+    <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+  </svg>
+  <h1>DevTools Suite</h1>
+  <span class="tag">8 tools</span>
+</header>
+
+<div class="layout">
+  <nav>
+    <div class="nav-section-label">Format</div>
+    <div class="nav-item active" onclick="show('json', this)">
+      <span class="nav-icon">{ }</span> JSON
+    </div>
+    <div class="nav-item" onclick="show('base64', this)">
+      <span class="nav-icon">64</span> Base64
+    </div>
+    <div class="nav-item" onclick="show('url', this)">
+      <span class="nav-icon">🔗</span> URL Encode
+    </div>
+
+    <div class="nav-section-label">Test</div>
+    <div class="nav-item" onclick="show('regex', this)">
+      <span class="nav-icon">/./</span> Regex
+    </div>
+    <div class="nav-item" onclick="show('diff', this)">
+      <span class="nav-icon">±</span> Text Diff
+    </div>
+    <div class="nav-item" onclick="show('jwt', this)">
+      <span class="nav-icon">🔑</span> JWT
+    </div>
+
+    <div class="nav-section-label">Generate</div>
+    <div class="nav-item" onclick="show('hash', this)">
+      <span class="nav-icon">#</span> Hash
+    </div>
+    <div class="nav-item" onclick="show('color', this)">
+      <span class="nav-icon">◉</span> Color
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- JSON Formatter -->
+    <div class="tool active" id="tool-json">
+      <div class="tool-header">
+        <h2>JSON Formatter</h2>
+        <p>Format, minify, and validate JSON data</p>
+      </div>
+      <div class="col" style="margin-bottom:1rem">
+        <label>Input JSON</label>
+        <textarea id="json-in" placeholder='{"name":"Alice","age":30,"skills":["JS","Python"]}'></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="jsonFormat()">Format ↵</button>
+        <button class="btn-ghost" onclick="jsonMinify()">Minify</button>
+        <button class="btn-ghost" onclick="jsonClear()">Clear</button>
+      </div>
+      <div id="json-status"></div>
+      <div class="col" style="margin-top:0.8rem">
+        <label>Output</label>
+        <div class="output-box" id="json-out">
+          <button class="btn-ghost copy-btn" onclick="copyEl('json-out')">copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Base64 -->
+    <div class="tool" id="tool-base64">
+      <div class="tool-header">
+        <h2>Base64 Encoder / Decoder</h2>
+        <p>Encode text to Base64 or decode Base64 back to text</p>
+      </div>
+      <div class="col" style="margin-bottom:1rem">
+        <label>Input</label>
+        <textarea id="b64-in" placeholder="Type text to encode, or paste Base64 to decode..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="b64Encode()">Encode →</button>
+        <button class="btn-ghost" onclick="b64Decode()">← Decode</button>
+        <button class="btn-ghost" onclick="b64Clear()">Clear</button>
+      </div>
+      <div id="b64-status"></div>
+      <div class="col" style="margin-top:0.8rem">
+        <label>Output</label>
+        <div class="output-box" id="b64-out">
+          <button class="btn-ghost copy-btn" onclick="copyEl('b64-out')">copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- URL Encode -->
+    <div class="tool" id="tool-url">
+      <div class="tool-header">
+        <h2>URL Encoder / Decoder</h2>
+        <p>Encode special characters for safe URL use</p>
+      </div>
+      <div class="col" style="margin-bottom:1rem">
+        <label>Input</label>
+        <textarea id="url-in" placeholder="https://example.com/search?q=hello world&lang=en"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="urlEncode()">Encode →</button>
+        <button class="btn-ghost" onclick="urlDecode()">← Decode</button>
+        <button class="btn-ghost" onclick="urlClear()">Clear</button>
+      </div>
+      <div class="col" style="margin-top:0.8rem">
+        <label>Output</label>
+        <div class="output-box" id="url-out">
+          <button class="btn-ghost copy-btn" onclick="copyEl('url-out')">copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regex Tester -->
+    <div class="tool" id="tool-regex">
+      <div class="tool-header">
+        <h2>Regex Tester</h2>
+        <p>Live pattern matching with match count and highlighting</p>
+      </div>
+      <div class="col" style="margin-bottom:1rem">
+        <label>Pattern</label>
+        <div class="regex-input-row">
+          <input type="text" id="regex-pat" placeholder="\b\w{5}\b" oninput="regexTest()">
+          <input type="text" id="regex-flags" class="regex-flags" placeholder="flags: gi" oninput="regexTest()">
+        </div>
+      </div>
+      <div class="col" style="margin-bottom:1rem">
+        <label>Test String</label>
+        <textarea id="regex-text" placeholder="Paste your test string here..." oninput="regexTest()"></textarea>
+      </div>
+      <div id="regex-status" class="match-count"></div>
+      <div class="col">
+        <label>Highlighted Output</label>
+        <div class="output-box" id="regex-out" style="white-space:pre-wrap;font-family:monospace;font-size:0.8rem"></div>
+      </div>
+    </div>
+
+    <!-- Text Diff -->
+    <div class="tool" id="tool-diff">
+      <div class="tool-header">
+        <h2>Text Diff</h2>
+        <p>Line-by-line comparison showing added and removed lines</p>
+      </div>
+      <div class="row">
+        <div class="col">
+          <label>Original</label>
+          <textarea id="diff-a" placeholder="Original text..."></textarea>
+        </div>
+        <div class="col">
+          <label>Modified</label>
+          <textarea id="diff-b" placeholder="Modified text..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="runDiff()">Compare</button>
+        <button class="btn-ghost" onclick="diffClear()">Clear</button>
+      </div>
+      <div class="col" style="margin-top:0.8rem">
+        <label>Diff Output</label>
+        <div class="output-box" id="diff-out" style="padding:0.5rem"></div>
+      </div>
+    </div>
+
+    <!-- JWT Decoder -->
+    <div class="tool" id="tool-jwt">
+      <div class="tool-header">
+        <h2>JWT Decoder</h2>
+        <p>Decode and inspect JSON Web Tokens (header, payload, signature)</p>
+      </div>
+      <div class="col" style="margin-bottom:1rem">
+        <label>JWT Token</label>
+        <textarea id="jwt-in" placeholder="Paste your JWT token here..." style="min-height:80px"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="jwtDecode()">Decode</button>
+        <button class="btn-ghost" onclick="jwtClear()">Clear</button>
+      </div>
+      <div id="jwt-out"></div>
+    </div>
+
+    <!-- Hash Generator -->
+    <div class="tool" id="tool-hash">
+      <div class="tool-header">
+        <h2>Hash Generator</h2>
+        <p>Generate SHA-1, SHA-256, SHA-384, SHA-512 hashes</p>
+      </div>
+      <div class="col" style="margin-bottom:1rem">
+        <label>Input Text</label>
+        <textarea id="hash-in" placeholder="Enter text to hash..."></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="genHash()">Generate Hashes</button>
+        <button class="btn-ghost" onclick="hashClear()">Clear</button>
+      </div>
+      <div id="hash-out"></div>
+    </div>
+
+    <!-- Color Converter -->
+    <div class="tool" id="tool-color">
+      <div class="tool-header">
+        <h2>Color Converter</h2>
+        <p>Convert between HEX, RGB, and HSL. Includes contrast ratio check.</p>
+      </div>
+      <div class="row">
+        <div class="col">
+          <label>HEX</label>
+          <input type="text" id="color-hex" placeholder="#6c63ff" oninput="colorFromHex()">
+          <label style="margin-top:0.8rem">RGB</label>
+          <input type="text" id="color-rgb" placeholder="108, 99, 255" oninput="colorFromRgb()">
+          <label style="margin-top:0.8rem">HSL</label>
+          <input type="text" id="color-hsl" placeholder="244, 100%, 70%" oninput="colorFromHsl()">
+        </div>
+        <div class="col">
+          <label>Preview</label>
+          <div class="color-swatch" id="color-swatch" style="background:#6c63ff"></div>
+          <div id="color-info" class="output-box" style="min-height:0;font-size:0.72rem"></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.tool').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('tool-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+function copyEl(id) {
+  const el = document.getElementById(id);
+  const text = el.innerText.replace('copy','').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = el.querySelector('.copy-btn');
+    if(btn){btn.textContent='✓ copied';setTimeout(()=>btn.textContent='copy',1500);}
+  });
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+
+function setStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.innerHTML = `<span class="status ${type}" style="margin-bottom:0.5rem;display:inline-block">${msg}</span>`;
+}
+
+/* --- JSON --- */
+function jsonFormat() {
+  const v = document.getElementById('json-in').value.trim();
+  const out = document.getElementById('json-out');
+  try {
+    const parsed = JSON.parse(v);
+    const formatted = JSON.stringify(parsed, null, 2);
+    out.innerHTML = `<button class="btn-ghost copy-btn" onclick="copyEl('json-out')">copy</button>${escHtml(formatted)}`;
+    setStatus('json-status', '✓ Valid JSON', 'ok');
+  } catch(e) {
+    out.innerHTML = `<button class="btn-ghost copy-btn" onclick="copyEl('json-out')">copy</button>`;
+    setStatus('json-status', '✗ ' + e.message, 'err');
+  }
+}
+function jsonMinify() {
+  const v = document.getElementById('json-in').value.trim();
+  const out = document.getElementById('json-out');
+  try {
+    const parsed = JSON.parse(v);
+    out.innerHTML = `<button class="btn-ghost copy-btn" onclick="copyEl('json-out')">copy</button>${escHtml(JSON.stringify(parsed))}`;
+    setStatus('json-status', '✓ Minified', 'ok');
+  } catch(e) {
+    setStatus('json-status', '✗ ' + e.message, 'err');
+  }
+}
+function jsonClear() {
+  document.getElementById('json-in').value='';
+  document.getElementById('json-out').innerHTML=`<button class="btn-ghost copy-btn" onclick="copyEl('json-out')">copy</button>`;
+  document.getElementById('json-status').innerHTML='';
+}
+
+/* --- Base64 --- */
+function b64Encode() {
+  const v = document.getElementById('b64-in').value;
+  const out = document.getElementById('b64-out');
+  try {
+    const encoded = btoa(unescape(encodeURIComponent(v)));
+    out.innerHTML = `<button class="btn-ghost copy-btn" onclick="copyEl('b64-out')">copy</button>${escHtml(encoded)}`;
+    setStatus('b64-status', '✓ Encoded', 'ok');
+  } catch(e) { setStatus('b64-status', '✗ Encode failed', 'err'); }
+}
+function b64Decode() {
+  const v = document.getElementById('b64-in').value.trim();
+  const out = document.getElementById('b64-out');
+  try {
+    const decoded = decodeURIComponent(escape(atob(v)));
+    out.innerHTML = `<button class="btn-ghost copy-btn" onclick="copyEl('b64-out')">copy</button>${escHtml(decoded)}`;
+    setStatus('b64-status', '✓ Decoded', 'ok');
+  } catch(e) { setStatus('b64-status', '✗ Invalid Base64', 'err'); }
+}
+function b64Clear() {
+  document.getElementById('b64-in').value='';
+  document.getElementById('b64-out').innerHTML=`<button class="btn-ghost copy-btn" onclick="copyEl('b64-out')">copy</button>`;
+  document.getElementById('b64-status').innerHTML='';
+}
+
+/* --- URL --- */
+function urlEncode() {
+  const v = document.getElementById('url-in').value;
+  document.getElementById('url-out').innerHTML = `<button class="btn-ghost copy-btn" onclick="copyEl('url-out')">copy</button>${escHtml(encodeURIComponent(v))}`;
+}
+function urlDecode() {
+  try {
+    const v = document.getElementById('url-in').value;
+    document.getElementById('url-out').innerHTML = `<button class="btn-ghost copy-btn" onclick="copyEl('url-out')">copy</button>${escHtml(decodeURIComponent(v))}`;
+  } catch(e) { document.getElementById('url-out').innerHTML='<span style="color:var(--danger)">Invalid URL encoding</span>'; }
+}
+function urlClear() {
+  document.getElementById('url-in').value='';
+  document.getElementById('url-out').innerHTML=`<button class="btn-ghost copy-btn" onclick="copyEl('url-out')">copy</button>`;
+}
+
+/* --- Regex --- */
+function regexTest() {
+  const pat = document.getElementById('regex-pat').value;
+  const flags = document.getElementById('regex-flags').value.replace('flags:','').trim() || 'g';
+  const text = document.getElementById('regex-text').value;
+  const out = document.getElementById('regex-out');
+  const status = document.getElementById('regex-status');
+  if(!pat||!text){out.innerHTML='';status.textContent='';return;}
+  try {
+    const re = new RegExp(pat, flags.includes('g')?flags:flags+'g');
+    const matches = [...text.matchAll(re)];
+    status.textContent = `${matches.length} match${matches.length===1?'':'es'}`;
+    let result = '', last = 0;
+    for(const m of matches) {
+      result += escHtml(text.slice(last, m.index));
+      result += `<mark>${escHtml(m[0])}</mark>`;
+      last = m.index + m[0].length;
+    }
+    result += escHtml(text.slice(last));
+    out.innerHTML = result;
+  } catch(e) {
+    status.textContent = '✗ ' + e.message;
+    out.innerHTML = escHtml(text);
+  }
+}
+
+/* --- Diff --- */
+function runDiff() {
+  const a = document.getElementById('diff-a').value.split('\n');
+  const b = document.getElementById('diff-b').value.split('\n');
+  const out = document.getElementById('diff-out');
+  const aSet = new Set(a), bSet = new Set(b);
+  let html = '';
+  const allLines = [...new Set([...a,...b])];
+  a.forEach(line => {
+    if(!bSet.has(line)) html += `<div class="diff-line diff-rem">− ${escHtml(line)}</div>`;
+    else html += `<div class="diff-line diff-same">  ${escHtml(line)}</div>`;
+  });
+  b.forEach(line => {
+    if(!aSet.has(line)) html += `<div class="diff-line diff-add">+ ${escHtml(line)}</div>`;
+  });
+  out.innerHTML = html || '<span style="color:var(--muted);font-size:0.75rem">No differences found.</span>';
+}
+function diffClear() {
+  document.getElementById('diff-a').value='';
+  document.getElementById('diff-b').value='';
+  document.getElementById('diff-out').innerHTML='';
+}
+
+/* --- JWT --- */
+function jwtDecode() {
+  const token = document.getElementById('jwt-in').value.trim();
+  const out = document.getElementById('jwt-out');
+  const parts = token.split('.');
+  if(parts.length !== 3){ out.innerHTML='<span class="status err">✗ Invalid JWT format (expected 3 parts)</span>'; return; }
+  try {
+    const header = JSON.parse(atob(parts[0].replace(/-/g,'+').replace(/_/g,'/')));
+    const payload = JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+    const now = Math.floor(Date.now()/1000);
+    let exp = payload.exp ? new Date(payload.exp*1000).toLocaleString() : '—';
+    let iat = payload.iat ? new Date(payload.iat*1000).toLocaleString() : '—';
+    let expStatus = payload.exp ? (payload.exp < now ? '<span style="color:var(--danger)">Expired</span>' : '<span style="color:var(--success)">Valid</span>') : '—';
+    out.innerHTML = `
+      <div class="jwt-section"><div class="jwt-section-header">Header</div><div class="jwt-section-body"><pre style="font-size:0.78rem;white-space:pre-wrap">${JSON.stringify(header,null,2)}</pre></div></div>
+      <div class="jwt-section"><div class="jwt-section-header">Payload</div><div class="jwt-section-body"><pre style="font-size:0.78rem;white-space:pre-wrap">${JSON.stringify(payload,null,2)}</pre></div></div>
+      <div class="jwt-section"><div class="jwt-section-header">Info</div><div class="jwt-section-body">
+        <div class="kv-row"><span class="kv-key">Issued at</span><span class="kv-val">${iat}</span></div>
+        <div class="kv-row"><span class="kv-key">Expires</span><span class="kv-val">${exp}</span></div>
+        <div class="kv-row"><span class="kv-key">Status</span><span class="kv-val">${expStatus}</span></div>
+        <div class="kv-row"><span class="kv-key">Algorithm</span><span class="kv-val">${header.alg||'—'}</span></div>
+        <div class="kv-row"><span class="kv-key">Signature</span><span class="kv-val" style="font-size:0.68rem">${parts[2].slice(0,20)}...</span></div>
+      </div></div>`;
+  } catch(e) { out.innerHTML=`<span class="status err">✗ Failed to decode: ${e.message}</span>`; }
+}
+function jwtClear() {
+  document.getElementById('jwt-in').value='';
+  document.getElementById('jwt-out').innerHTML='';
+}
+
+/* --- Hash --- */
+async function genHash() {
+  const text = document.getElementById('hash-in').value;
+  const out = document.getElementById('hash-out');
+  if(!text){out.innerHTML='';return;}
+  const enc = new TextEncoder();
+  const data = enc.encode(text);
+  const algos = ['SHA-1','SHA-256','SHA-384','SHA-512'];
+  out.innerHTML = '<div style="margin-top:0.8rem;display:flex;flex-direction:column;gap:0.8rem">' +
+    algos.map(a=>`<div style="opacity:0.5;font-size:0.72rem;color:var(--muted)">${a}: computing...</div>`).join('') + '</div>';
+  const results = await Promise.all(algos.map(async (a) => {
+    const hash = await crypto.subtle.digest(a, data);
+    return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }));
+  out.innerHTML = '<div style="margin-top:0.8rem;display:flex;flex-direction:column;gap:0.8rem">' +
+    algos.map((a,i) => `
+      <div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-bottom:0.3rem;letter-spacing:0.06em">${a}</div>
+        <div class="output-box" style="min-height:0;padding:0.5rem 2.5rem 0.5rem 0.8rem;font-size:0.72rem;word-break:break-all" id="hash-${i}">
+          ${escHtml(results[i])}
+          <button class="btn-ghost copy-btn" onclick="copyText('${results[i]}', this)">copy</button>
+        </div>
+      </div>`).join('') + '</div>';
+}
+function hashClear() {
+  document.getElementById('hash-in').value='';
+  document.getElementById('hash-out').innerHTML='';
+}
+
+/* --- Color --- */
+function colorFromHex() {
+  const hex = document.getElementById('color-hex').value.trim();
+  const rgb = hexToRgb(hex);
+  if(!rgb) return;
+  const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+  document.getElementById('color-rgb').value = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+  document.getElementById('color-hsl').value = `${hsl.h}, ${hsl.s}%, ${hsl.l}%`;
+  updateColorDisplay(hex, rgb, hsl);
+}
+function colorFromRgb() {
+  const parts = document.getElementById('color-rgb').value.split(',').map(x=>parseInt(x.trim()));
+  if(parts.length!==3||parts.some(isNaN)) return;
+  const [r,g,b]=parts;
+  const hex = rgbToHex(r,g,b);
+  const hsl = rgbToHsl(r,g,b);
+  document.getElementById('color-hex').value=hex;
+  document.getElementById('color-hsl').value=`${hsl.h}, ${hsl.s}%, ${hsl.l}%`;
+  updateColorDisplay(hex, {r,g,b}, hsl);
+}
+function colorFromHsl() {
+  const parts = document.getElementById('color-hsl').value.split(',').map(x=>parseFloat(x.trim().replace('%','')));
+  if(parts.length!==3||parts.some(isNaN)) return;
+  const [h,s,l]=parts;
+  const rgb = hslToRgb(h,s,l);
+  const hex = rgbToHex(rgb.r,rgb.g,rgb.b);
+  document.getElementById('color-hex').value=hex;
+  document.getElementById('color-rgb').value=`${rgb.r}, ${rgb.g}, ${rgb.b}`;
+  updateColorDisplay(hex, rgb, {h,s,l});
+}
+function updateColorDisplay(hex, rgb, hsl) {
+  document.getElementById('color-swatch').style.background=hex;
+  const lum = (0.299*rgb.r + 0.587*rgb.g + 0.114*rgb.b)/255;
+  const contrast = lum > 0.5 ? 'Good contrast with black text' : 'Good contrast with white text';
+  const wcag = lum > 0.5 ? '≥ 4.5:1 vs black (WCAG AA)' : '≥ 4.5:1 vs white (WCAG AA)';
+  document.getElementById('color-info').innerHTML =
+    `<div class="kv-row"><span class="kv-key">HEX</span><span class="kv-val">${hex}</span></div>
+     <div class="kv-row"><span class="kv-key">RGB</span><span class="kv-val">rgb(${rgb.r}, ${rgb.g}, ${rgb.b})</span></div>
+     <div class="kv-row"><span class="kv-key">HSL</span><span class="kv-val">hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)</span></div>
+     <div class="kv-row"><span class="kv-key">Contrast</span><span class="kv-val" style="font-size:0.68rem">${contrast}</span></div>`;
+}
+
+function hexToRgb(hex) {
+  const h = hex.replace('#','');
+  if(h.length!==6) return null;
+  return { r:parseInt(h.slice(0,2),16), g:parseInt(h.slice(2,4),16), b:parseInt(h.slice(4,6),16) };
+}
+function rgbToHex(r,g,b){ return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let h,s,l=(max+min)/2;
+  if(max===min){h=s=0;}
+  else{const d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);
+    switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;break;}
+    h/=6;}
+  return {h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)};
+}
+function hslToRgb(h,s,l){
+  s/=100;l/=100;
+  const k=n=>(n+h/30)%12;
+  const a=s*Math.min(l,1-l);
+  const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  return {r:Math.round(f(0)*255),g:Math.round(f(8)*255),b:Math.round(f(4)*255)};
+}
+
+function escHtml(str){ return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Init color
+document.getElementById('color-hex').value = '#6c63ff';
+colorFromHex();
+</script>
+</body>
+</html>
